@@ -2,14 +2,14 @@
   "sheetId": "1G6hN7zR-4vkwUgANW1Fi3lLVCfME6kqJcHu4-1YZgRI",
   "sheetUrl": "https://docs.google.com/spreadsheets/d/1G6hN7zR-4vkwUgANW1Fi3lLVCfME6kqJcHu4-1YZgRI/edit?gid=0#gid=0",
   "site": "tecnoprism.com",
-  "weeksCount": 60,
-  "latestWeek": "13-Nov",
-  "latestWeekDate": "2026-11-13T00:00:00.000Z",
-  "latestViews": 542,
-  "latestUsers": 489,
-  "latestBounce": 83.43,
-  "totalWeeksCount": 80,
-  "lastSynced": "2026-11-16T19:45:33.277Z",
+  "weeksCount": 62,
+  "latestWeek": "27-Nov",
+  "latestWeekDate": "2026-11-27T00:00:00.000Z",
+  "latestViews": 1100,
+  "latestUsers": 803,
+  "latestBounce": 78.67,
+  "totalWeeksCount": 84,
+  "lastSynced": "2026-11-30T22:48:58.840Z",
   "sheets": [
     {
       "name": "Tecnoprism",
@@ -17,12 +17,12 @@
       "sheetUrl": "https://docs.google.com/spreadsheets/d/1G6hN7zR-4vkwUgANW1Fi3lLVCfME6kqJcHu4-1YZgRI/edit?gid=0#gid=0",
       "site": "tecnoprism.com",
       "targetFile": "Key Metrics of Marketing(Tecnoprism) (4).csv",
-      "weeksCount": 60,
-      "latestWeek": "13-Nov",
-      "latestWeekDate": "2026-11-13T00:00:00.000Z",
-      "latestViews": 542,
-      "latestUsers": 489,
-      "latestBounce": 83.43
+      "weeksCount": 62,
+      "latestWeek": "27-Nov",
+      "latestWeekDate": "2026-11-27T00:00:00.000Z",
+      "latestViews": 1100,
+      "latestUsers": 803,
+      "latestBounce": 78.67
     },
     {
       "name": "Automation COE",
@@ -30,12 +30,12 @@
       "sheetUrl": "https://docs.google.com/spreadsheets/d/1YVysKInWrAQBa_TrU6pnsmNQ2Ds86ZGb7ogf1-uYGho/edit?usp=sharing",
       "site": "automationcoe.com",
       "targetFile": "KPI _ Automation COE (2).xlsx",
-      "weeksCount": 20,
-      "latestWeek": "13-Nov",
-      "latestWeekDate": "2026-11-13T00:00:00.000Z",
-      "latestViews": 84,
-      "latestUsers": 36,
-      "latestBounce": 63.01
+      "weeksCount": 22,
+      "latestWeek": "27-Nov",
+      "latestWeekDate": "2026-11-27T00:00:00.000Z",
+      "latestViews": 351,
+      "latestUsers": 93,
+      "latestBounce": 62.12
     }
   ]
 }
