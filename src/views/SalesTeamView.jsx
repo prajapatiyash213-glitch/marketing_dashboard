@@ -525,7 +525,17 @@ export function SalesTeamView() {
           leadStatus: extractField(row, ['status', 'lead status', 'current status']) || 'New'
         };
 
-        const existing = leads.find(l => l.email && l.email.trim().toLowerCase() === cleanEmail);
+        const normPhone = (newLead.contactNo || '').replace(/\D/g, '');
+        const normPhone10 = normPhone.length >= 10 ? normPhone.slice(-10) : '';
+
+        const existing = leads.find(l => {
+          if (l.email && l.email.trim().toLowerCase() === cleanEmail) return true;
+          if (normPhone10 && l.contactNo) {
+            const lDigits = String(l.contactNo).replace(/\D/g, '');
+            if (lDigits.length >= 10 && lDigits.slice(-10) === normPhone10) return true;
+          }
+          return false;
+        });
         if (existing) {
           // STRICT RULE: Existing data must NOT be changed under any circumstances ("existing data as it is not change in exists data")
           skippedCount++;
@@ -1220,13 +1230,32 @@ export function SalesTeamView() {
                           placeholder="Contact no"
                         />
                         {l.contactNo && (
-                          <a
-                            href={`tel:${l.contactNo.replace(/\s+/g, '')}`}
-                            className="text-slate-400 hover:text-emerald-600 p-0.5 text-xs"
-                            title="Call"
-                          >
-                            📞
-                          </a>
+                          <>
+                            <a
+                              href={`tel:${l.contactNo.replace(/\s+/g, '')}`}
+                              className="text-slate-400 hover:text-emerald-600 p-0.5 text-xs"
+                              title="Call"
+                            >
+                              📞
+                            </a>
+                            {(() => {
+                              let digits = String(l.contactNo).replace(/\D/g, '');
+                              if (digits.length === 10) digits = '91' + digits;
+                              else if (digits.length === 11 && digits.startsWith('0')) digits = '91' + digits.slice(1);
+                              if (!digits) return null;
+                              return (
+                                <a
+                                  href={`https://wa.me/${digits}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-emerald-500 hover:text-emerald-600 p-0.5 text-xs"
+                                  title="Chat on WhatsApp"
+                                >
+                                  💬
+                                </a>
+                              );
+                            })()}
+                          </>
                         )}
                       </div>
                     </td>
