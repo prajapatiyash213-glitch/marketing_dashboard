@@ -428,23 +428,27 @@ export function SalesTeamView() {
   const fileInputRef = useRef(null);
   const [showClearModal, setShowClearModal] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importFileName, setImportFileName] = useState('');
+  const [pendingImportLeads, setPendingImportLeads] = useState([]);
+  const [importSource, setImportSource] = useState('auto');
+  const [importCustomSource, setImportCustomSource] = useState('');
+  const [importBrand, setImportBrand] = useState('auto');
+  const [importOwner, setImportOwner] = useState('auto');
+  const [importing, setImporting] = useState(false);
 
   const handleImportFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     try {
-      setSyncStatus('syncing');
       const data = await file.arrayBuffer();
       const workbook = XLSX.read(data, { type: 'array' });
       const firstSheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[firstSheetName];
       const json = XLSX.utils.sheet_to_json(worksheet);
 
-      let insertedCount = 0;
-      let updatedCount = 0;
-      let skippedCount = 0;
-
+      const parsedRows = [];
       for (const row of json) {
         let firstName = extractField(row, ['first name', 'firstname', 'fname', 'first_name', 'given name'], {
           excludeKeySubstrings: ['company', 'brand', 'email', 'mail', 'file', 'sheet', 'user', 'owner', 'account'],
@@ -506,7 +510,7 @@ export function SalesTeamView() {
 
         if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) continue;
 
-        const newLead = {
+        parsedRows.push({
           firstName: isValidName(firstName) ? firstName : '',
           lastName: isValidName(lastName) ? lastName : '',
           designation: isValidText(designation) ? designation : '',
@@ -523,10 +527,48 @@ export function SalesTeamView() {
           followup2Date: extractField(row, ['follow-up 2 date', 'followup 2 date']) || '',
           followup2Comments: extractField(row, ['follow-up 2 notes', 'follow-up 2 comments', 'followup 2 comments']) || '',
           leadStatus: extractField(row, ['status', 'lead status', 'current status']) || 'New'
-        };
+        });
+      }
 
-        const normPhone = (newLead.contactNo || '').replace(/\D/g, '');
+      if (!parsedRows.length) {
+        alert("No valid leads with Email found in this file.");
+        return;
+      }
+
+      setImportFileName(file.name);
+      setPendingImportLeads(parsedRows);
+      setImportSource('auto');
+      setImportCustomSource('');
+      setImportBrand('auto');
+      setImportOwner('auto');
+      setShowImportModal(true);
+    } catch (err) {
+      console.error("Import parse error:", err);
+      alert("Failed to read file: " + err.message);
+    } finally {
+      if (e.target) e.target.value = '';
+    }
+  };
+
+  const handleConfirmImport = async () => {
+    if (!pendingImportLeads.length || importing) return;
+    setImporting(true);
+    try {
+      setSyncStatus('syncing');
+      let insertedCount = 0;
+      let skippedCount = 0;
+      const seenEmails = new Set();
+      const seenPhones = new Set();
+
+      for (const row of pendingImportLeads) {
+        const cleanEmail = row.email.trim().toLowerCase();
+        const normPhone = (row.contactNo || '').replace(/\D/g, '');
         const normPhone10 = normPhone.length >= 10 ? normPhone.slice(-10) : '';
+
+        if (seenEmails.has(cleanEmail) || (normPhone10 && seenPhones.has(normPhone10))) {
+          skippedCount++;
+          continue;
+        }
 
         const existing = leads.find(l => {
           if (l.email && l.email.trim().toLowerCase() === cleanEmail) return true;
@@ -536,22 +578,39 @@ export function SalesTeamView() {
           }
           return false;
         });
+
         if (existing) {
-          // STRICT RULE: Existing data must NOT be changed under any circumstances ("existing data as it is not change in exists data")
           skippedCount++;
           continue;
-        } else {
-          await createLiveLead(newLead);
-          insertedCount++;
         }
+
+        seenEmails.add(cleanEmail);
+        if (normPhone10) seenPhones.add(normPhone10);
+
+        const finalSource = importSource === 'custom'
+          ? (importCustomSource.trim() || row.leadSource)
+          : (importSource !== 'auto' ? importSource : row.leadSource);
+        const finalBrand = importBrand !== 'auto' ? importBrand : row.brand;
+        const finalOwner = importOwner !== 'auto' ? importOwner : row.owner;
+
+        await createLiveLead({
+          ...row,
+          leadSource: finalSource,
+          brand: finalBrand,
+          owner: finalOwner
+        });
+        insertedCount++;
       }
+
       await syncData();
-      alert(`Import complete: ${insertedCount} new added, ${skippedCount} existing leads kept untouched.`);
+      setShowImportModal(false);
+      setPendingImportLeads([]);
+      alert(`Import complete: ${insertedCount} new added, ${skippedCount} duplicate/existing leads kept untouched.`);
     } catch (err) {
       console.error("Import error:", err);
-      alert("Failed to import file: " + err.message);
+      alert("Failed to import leads: " + err.message);
     } finally {
-      if (e.target) e.target.value = '';
+      setImporting(false);
     }
   };
 
@@ -1713,6 +1772,149 @@ export function SalesTeamView() {
           </div>
         </div>
       )}
+
+      {/* Import Options Modal */}
+      {showImportModal && (() => {
+        const seenEmails = new Set();
+        const seenPhones = new Set();
+        let newImportCount = 0;
+        let dupImportCount = 0;
+
+        pendingImportLeads.forEach(row => {
+          const em = row.email.trim().toLowerCase();
+          const phDigits = (row.contactNo || '').replace(/\D/g, '');
+          const ph10 = phDigits.length >= 10 ? phDigits.slice(-10) : '';
+          const dupInSheet = seenEmails.has(em) || (ph10 && seenPhones.has(ph10));
+          const dupInCrm = leads.some(l => {
+            if (l.email && l.email.trim().toLowerCase() === em) return true;
+            if (ph10 && l.contactNo) {
+              const lDigits = String(l.contactNo).replace(/\D/g, '');
+              if (lDigits.length >= 10 && lDigits.slice(-10) === ph10) return true;
+            }
+            return false;
+          });
+          if (dupInSheet || dupInCrm) {
+            dupImportCount++;
+          } else {
+            seenEmails.add(em);
+            if (ph10) seenPhones.add(ph10);
+            newImportCount++;
+          }
+        });
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6">
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Import Leads Options</h3>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate max-w-sm" title={importFileName}>
+                    File: <strong>{importFileName}</strong> ({pendingImportLeads.length} rows)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !importing && setShowImportModal(false)}
+                  className="text-slate-400 hover:text-slate-600 text-sm p-1 rounded-md cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 mb-4 text-xs">
+                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                  ✨ {newImportCount} New Leads
+                </span>
+                {dupImportCount > 0 && (
+                  <span className="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-bold">
+                    ⚠️ {dupImportCount} Duplicates Skipped
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-3.5 text-xs mb-5">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1.5">
+                    📌 Select Lead Source
+                  </label>
+                  <select
+                    value={importSource}
+                    onChange={e => setImportSource(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-orange-500 text-xs"
+                  >
+                    <option value="auto">⚡ Auto (Keep from file / Inbound - Referral)</option>
+                    {sourcesList.map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                    <option value="custom">✏️ Custom Source…</option>
+                  </select>
+                  {importSource === 'custom' && (
+                    <input
+                      type="text"
+                      value={importCustomSource}
+                      onChange={e => setImportCustomSource(e.target.value)}
+                      placeholder="Enter custom lead source"
+                      className="w-full mt-2 px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 text-xs"
+                    />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      🏷️ Select Brand
+                    </label>
+                    <select
+                      value={importBrand}
+                      onChange={e => setImportBrand(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-orange-500 text-xs"
+                    >
+                      <option value="auto">⚡ Auto (From file)</option>
+                      {brandsList.map(b => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1.5">
+                      👤 Assign Ownership
+                    </label>
+                    <select
+                      value={importOwner}
+                      onChange={e => setImportOwner(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-orange-500 text-xs"
+                    >
+                      <option value="auto">⚡ Auto (From file)</option>
+                      {ownersList.map(o => (
+                        <option key={o} value={o}>{o}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={importing}
+                  onClick={() => setShowImportModal(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={importing || newImportCount === 0 || (importSource === 'custom' && !importCustomSource.trim())}
+                  onClick={handleConfirmImport}
+                  className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 cursor-pointer disabled:opacity-50"
+                >
+                  {importing ? 'Importing…' : `Import ${newImportCount} New Leads`}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Clear All Leads Confirmation Modal */}
       {showClearModal && (
