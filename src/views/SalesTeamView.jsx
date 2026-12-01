@@ -527,8 +527,8 @@ export function SalesTeamView() {
           excludeKeySubstrings: ['mobile', 'cell', 'personal', 'email', 'mail', 'id', 'name', 'person', 'title', 'brand', 'source', 'stage', 'status', 'url', 'web', 'link'],
           validator: isValidContactNo
         });
-        const validMobile = isValidContactNo(mobilePhone) ? mobilePhone : '';
-        const validCorporate = isValidContactNo(corporatePhone) ? corporatePhone : '';
+        const validMobile = isValidContactNo(mobilePhone) ? mobilePhone.replace(/^'+/, '').trim() : '';
+        const validCorporate = isValidContactNo(corporatePhone) ? corporatePhone.replace(/^'+/, '').trim() : '';
         const contactNo = validMobile || validCorporate || '';
         const cleanEmail = extractEmailFromRow(row);
         const company = extractField(row, ['company', 'company name', 'client', 'account', 'organization'], {
@@ -592,24 +592,19 @@ export function SalesTeamView() {
 
       for (const row of pendingImportLeads) {
         const cleanEmail = row.email.trim().toLowerCase();
-        const rowPhones = [row.mobilePhone, row.corporatePhone, row.contactNo]
-          .map(v => String(v || '').replace(/\D/g, ''))
-          .filter(d => d.length >= 10)
-          .map(d => d.slice(-10));
+        const mobDigits = String(row.mobilePhone || (!row.corporatePhone ? row.contactNo : '') || '').replace(/\D/g, '');
+        const mob10 = mobDigits.length >= 10 ? mobDigits.slice(-10) : '';
 
-        if (seenEmails.has(cleanEmail) || rowPhones.some(ph => seenPhones.has(ph))) {
+        if (seenEmails.has(cleanEmail) || (mob10 && seenPhones.has(mob10))) {
           skippedCount++;
           continue;
         }
 
         const existing = leads.find(l => {
           if (l.email && l.email.trim().toLowerCase() === cleanEmail) return true;
-          if (rowPhones.length > 0) {
-            const leadPhones = [l.mobilePhone, l.corporatePhone, l.contactNo]
-              .map(v => String(v || '').replace(/\D/g, ''))
-              .filter(d => d.length >= 10)
-              .map(d => d.slice(-10));
-            if (rowPhones.some(ph => leadPhones.includes(ph))) return true;
+          if (mob10) {
+            const lMobDigits = String(l.mobilePhone || (!l.corporatePhone ? l.contactNo : '') || '').replace(/\D/g, '');
+            if (lMobDigits.length >= 10 && lMobDigits.slice(-10) === mob10) return true;
           }
           return false;
         });
@@ -620,7 +615,7 @@ export function SalesTeamView() {
         }
 
         seenEmails.add(cleanEmail);
-        rowPhones.forEach(ph => seenPhones.add(ph));
+        if (mob10) seenPhones.add(mob10);
 
         const finalSource = importSource === 'custom'
           ? (importCustomSource.trim() || row.leadSource)
@@ -1861,19 +1856,14 @@ export function SalesTeamView() {
 
         pendingImportLeads.forEach(row => {
           const em = row.email.trim().toLowerCase();
-          const rowPhones = [row.mobilePhone, row.corporatePhone, row.contactNo]
-            .map(v => String(v || '').replace(/\D/g, ''))
-            .filter(d => d.length >= 10)
-            .map(d => d.slice(-10));
-          const dupInSheet = seenEmails.has(em) || rowPhones.some(ph => seenPhones.has(ph));
+          const mobDigits = String(row.mobilePhone || (!row.corporatePhone ? row.contactNo : '') || '').replace(/\D/g, '');
+          const mob10 = mobDigits.length >= 10 ? mobDigits.slice(-10) : '';
+          const dupInSheet = seenEmails.has(em) || (mob10 && seenPhones.has(mob10));
           const dupInCrm = leads.some(l => {
             if (l.email && l.email.trim().toLowerCase() === em) return true;
-            if (rowPhones.length > 0) {
-              const leadPhones = [l.mobilePhone, l.corporatePhone, l.contactNo]
-                .map(v => String(v || '').replace(/\D/g, ''))
-                .filter(d => d.length >= 10)
-                .map(d => d.slice(-10));
-              if (rowPhones.some(ph => leadPhones.includes(ph))) return true;
+            if (mob10) {
+              const lMobDigits = String(l.mobilePhone || (!l.corporatePhone ? l.contactNo : '') || '').replace(/\D/g, '');
+              if (lMobDigits.length >= 10 && lMobDigits.slice(-10) === mob10) return true;
             }
             return false;
           });
@@ -1881,7 +1871,7 @@ export function SalesTeamView() {
             dupImportCount++;
           } else {
             seenEmails.add(em);
-            rowPhones.forEach(ph => seenPhones.add(ph));
+            if (mob10) seenPhones.add(mob10);
             newImportCount++;
           }
         });
