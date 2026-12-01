@@ -1032,12 +1032,14 @@ export function SalesTeamView() {
             >
               Pending follow-ups ({pendingCount})
             </button>
-            <button
-              onClick={handleExportCsv}
-              className="px-3.5 py-1.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-all cursor-pointer"
-            >
-              Export CSV
-            </button>
+            {isAdmin && (
+              <button
+                onClick={handleExportCsv}
+                className="px-3.5 py-1.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-all cursor-pointer"
+              >
+                Export CSV
+              </button>
+            )}
             <input
               type="file"
               ref={fileInputRef}
@@ -1230,32 +1232,13 @@ export function SalesTeamView() {
                           placeholder="Contact no"
                         />
                         {l.contactNo && (
-                          <>
-                            <a
-                              href={`tel:${l.contactNo.replace(/\s+/g, '')}`}
-                              className="text-slate-400 hover:text-emerald-600 p-0.5 text-xs"
-                              title="Call"
-                            >
-                              📞
-                            </a>
-                            {(() => {
-                              let digits = String(l.contactNo).replace(/\D/g, '');
-                              if (digits.length === 10) digits = '91' + digits;
-                              else if (digits.length === 11 && digits.startsWith('0')) digits = '91' + digits.slice(1);
-                              if (!digits) return null;
-                              return (
-                                <a
-                                  href={`https://wa.me/${digits}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-emerald-500 hover:text-emerald-600 p-0.5 text-xs"
-                                  title="Chat on WhatsApp"
-                                >
-                                  💬
-                                </a>
-                              );
-                            })()}
-                          </>
+                          <a
+                            href={`tel:${l.contactNo.replace(/\s+/g, '')}`}
+                            className="text-slate-400 hover:text-emerald-600 p-0.5 text-xs"
+                            title="Call"
+                          >
+                            📞
+                          </a>
                         )}
                       </div>
                     </td>
