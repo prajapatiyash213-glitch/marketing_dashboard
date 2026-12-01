@@ -39,6 +39,22 @@ export function getLeadMetadataCache() {
         delete parsed[key].contact_no;
         dirty = true;
       }
+      if (parsed[key]?.mobilePhone && !isValidContactNo(parsed[key].mobilePhone)) {
+        delete parsed[key].mobilePhone;
+        dirty = true;
+      }
+      if (parsed[key]?.mobile_phone && !isValidContactNo(parsed[key].mobile_phone)) {
+        delete parsed[key].mobile_phone;
+        dirty = true;
+      }
+      if (parsed[key]?.corporatePhone && !isValidContactNo(parsed[key].corporatePhone)) {
+        delete parsed[key].corporatePhone;
+        dirty = true;
+      }
+      if (parsed[key]?.corporate_phone && !isValidContactNo(parsed[key].corporate_phone)) {
+        delete parsed[key].corporate_phone;
+        dirty = true;
+      }
     }
     if (dirty) {
       localStorage.setItem(LEAD_META_KEY, JSON.stringify(parsed));
@@ -139,14 +155,31 @@ function mapRowToLead(row, profilesMap = {}) {
   const cached = metaCache[row.id] || metaCache[row.email] || (row.email ? metaCache[row.email.toLowerCase()] : {}) || {};
   const { comments: cleanComments, meta: commentMeta } = decodeLeadComments(row.comments);
 
+  const hasExplicitSplit =
+    'mobile_phone' in commentMeta ||
+    'corporate_phone' in commentMeta ||
+    Boolean(row.mobile_phone || row.mobilePhone || row.corporate_phone || row.corporatePhone || cached.mobilePhone || cached.mobile_phone || cached.corporatePhone || cached.corporate_phone);
+
+  const rawMobile = row.mobile_phone || row.mobilePhone || row['Mobile Phone'] || row.mobile || commentMeta.mobile_phone || cached.mobilePhone || cached.mobile_phone || '';
+  const rawCorporate = row.corporate_phone || row.corporatePhone || row['Corporate Phone'] || row['Corporate Phone Number'] || row['Corp Phone'] || row.work_phone || commentMeta.corporate_phone || cached.corporatePhone || cached.corporate_phone || '';
+  const rawLegacy = row.contact_no || row.contactNo || row['Contact No.'] || row['Contact No'] || row['Contact Number'] || row.phone || commentMeta.contact_no || cached.contactNo || cached.contact_no || '';
+
+  let mobilePhone = isValidContactNo(rawMobile) ? rawMobile : '';
+  const corporatePhone = isValidContactNo(rawCorporate) ? rawCorporate : '';
+  const legacyContactNo = isValidContactNo(rawLegacy) ? rawLegacy : '';
+
+  if (!hasExplicitSplit && !mobilePhone && !corporatePhone && legacyContactNo) {
+    mobilePhone = legacyContactNo;
+  }
+
   return {
     id: row.id,
     firstName: row.first_name || row.firstName || commentMeta.first_name || cached.firstName || "",
     lastName: row.last_name || row.lastName || commentMeta.last_name || cached.lastName || "",
     designation: row.designation || row.title || row.job_title || row.role || commentMeta.designation || cached.designation || "",
-    contactNo: isValidContactNo(row.contact_no || row.contactNo || row['Contact No.'] || row['Contact No'] || row['Contact Number'] || row.corporate_phone || row['Corporate Phone'] || row['Corporate Phone Number'] || row['Corp Phone'] || row.phone || row.mobile || row.work_phone || commentMeta.contact_no || cached.contactNo || "")
-      ? (row.contact_no || row.contactNo || row['Contact No.'] || row['Contact No'] || row['Contact Number'] || row.corporate_phone || row['Corporate Phone'] || row['Corporate Phone Number'] || row['Corp Phone'] || row.phone || row.mobile || row.work_phone || commentMeta.contact_no || cached.contactNo || "")
-      : "",
+    mobilePhone,
+    corporatePhone,
+    contactNo: mobilePhone || corporatePhone || legacyContactNo,
     email: row.email || "",
     company: row.company || displayCompany(row) || cached.company || "",
     brand: row.brand || "Tecnoprism",
@@ -220,7 +253,9 @@ export async function createLiveLead(leadData) {
         firstName: leadData.firstName || "",
         lastName: leadData.lastName || "",
         designation: leadData.designation || "",
-        contactNo: leadData.contactNo || "",
+        mobilePhone: leadData.mobilePhone || "",
+        corporatePhone: leadData.corporatePhone || "",
+        contactNo: leadData.mobilePhone || leadData.corporatePhone || leadData.contactNo || "",
         company: leadData.company || ""
       });
     }
@@ -229,7 +264,9 @@ export async function createLiveLead(leadData) {
       first_name: leadData.firstName || "",
       last_name: leadData.lastName || "",
       designation: leadData.designation || "",
-      contact_no: leadData.contactNo || "",
+      mobile_phone: leadData.mobilePhone || "",
+      corporate_phone: leadData.corporatePhone || "",
+      contact_no: leadData.mobilePhone || leadData.corporatePhone || leadData.contactNo || "",
       email: leadData.email ? String(leadData.email).trim().toLowerCase() : "",
       company: leadData.company,
       brand: leadData.brand || "Tecnoprism",
@@ -255,7 +292,9 @@ export async function createLiveLead(leadData) {
         firstName: leadData.firstName || "",
         lastName: leadData.lastName || "",
         designation: leadData.designation || "",
-        contactNo: leadData.contactNo || "",
+        mobilePhone: leadData.mobilePhone || "",
+        corporatePhone: leadData.corporatePhone || "",
+        contactNo: leadData.mobilePhone || leadData.corporatePhone || leadData.contactNo || "",
         company: leadData.company || ""
       });
     }
@@ -272,11 +311,13 @@ export async function createLiveLead(leadData) {
  */
 export async function updateLiveLead(leadId, patchObj) {
   try {
-    if (patchObj.firstName !== undefined || patchObj.lastName !== undefined || patchObj.designation !== undefined || patchObj.contactNo !== undefined || patchObj.company !== undefined) {
+    if (patchObj.firstName !== undefined || patchObj.lastName !== undefined || patchObj.designation !== undefined || patchObj.mobilePhone !== undefined || patchObj.corporatePhone !== undefined || patchObj.contactNo !== undefined || patchObj.company !== undefined) {
       saveLeadMetadata(leadId, {
         ...(patchObj.firstName !== undefined ? { firstName: patchObj.firstName } : {}),
         ...(patchObj.lastName !== undefined ? { lastName: patchObj.lastName } : {}),
         ...(patchObj.designation !== undefined ? { designation: patchObj.designation } : {}),
+        ...(patchObj.mobilePhone !== undefined ? { mobilePhone: patchObj.mobilePhone } : {}),
+        ...(patchObj.corporatePhone !== undefined ? { corporatePhone: patchObj.corporatePhone } : {}),
         ...(patchObj.contactNo !== undefined ? { contactNo: patchObj.contactNo } : {}),
         ...(patchObj.company !== undefined ? { company: patchObj.company } : {})
       });
@@ -287,6 +328,8 @@ export async function updateLiveLead(leadId, patchObj) {
       ...(patchObj.firstName !== undefined ? { first_name: patchObj.firstName } : {}),
       ...(patchObj.lastName !== undefined ? { last_name: patchObj.lastName } : {}),
       ...(patchObj.designation !== undefined ? { designation: patchObj.designation } : {}),
+      ...(patchObj.mobilePhone !== undefined ? { mobile_phone: patchObj.mobilePhone } : {}),
+      ...(patchObj.corporatePhone !== undefined ? { corporate_phone: patchObj.corporatePhone } : {}),
       ...(patchObj.contactNo !== undefined ? { contact_no: patchObj.contactNo } : {})
     });
     const data = await requestSalesApi({

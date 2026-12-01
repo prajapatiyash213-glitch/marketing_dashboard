@@ -71,6 +71,8 @@ const INITIAL_LEADS = [
     firstName: 'Om',
     lastName: 'Sharma',
     designation: 'VP of Procurement',
+    mobilePhone: '+91 98765 43210',
+    corporatePhone: '',
     contactNo: '+91 98765 43210',
     company: 'adani',
     email: 'om@adani.com',
@@ -91,6 +93,8 @@ const INITIAL_LEADS = [
     firstName: 'Niti',
     lastName: 'Tata',
     designation: 'Director of Technology',
+    mobilePhone: '+91 98111 22334',
+    corporatePhone: '',
     contactNo: '+91 98111 22334',
     company: 'tata',
     email: 'niti@tata.com',
@@ -111,6 +115,8 @@ const INITIAL_LEADS = [
     firstName: 'Sarah',
     lastName: 'Jenkins',
     designation: 'Head of Sales Operations',
+    mobilePhone: '',
+    corporatePhone: '+1 555-019-2834',
     contactNo: '+1 555-019-2834',
     company: 'Globex',
     email: 'sales@globex.com',
@@ -131,6 +137,8 @@ const INITIAL_LEADS = [
     firstName: 'Miles',
     lastName: 'Dyson',
     designation: 'Chief Technology Officer',
+    mobilePhone: '',
+    corporatePhone: '+1 555-482-9901',
     contactNo: '+1 555-482-9901',
     company: 'Cyberdyne',
     email: 'info@cyberdyne.org',
@@ -151,6 +159,8 @@ const INITIAL_LEADS = [
     firstName: 'Alexander',
     lastName: 'Hayes',
     designation: 'VP of Digital Strategy',
+    mobilePhone: '',
+    corporatePhone: '+1 555-732-4412',
     contactNo: '+1 555-732-4412',
     company: 'Vertex',
     email: 'support@vertex.com',
@@ -366,6 +376,8 @@ export function SalesTeamView() {
     firstName: '',
     lastName: '',
     designation: '',
+    mobilePhone: '',
+    corporatePhone: '',
     contactNo: '',
     email: '',
     company: '',
@@ -390,6 +402,7 @@ export function SalesTeamView() {
 
     const created = await createLiveLead({
       ...form,
+      contactNo: form.mobilePhone || form.corporatePhone || '',
       owner_id: matchedProfileId
     });
 
@@ -399,6 +412,7 @@ export function SalesTeamView() {
       const newLead = {
         id: String(Date.now()),
         ...form,
+        contactNo: form.mobilePhone || form.corporatePhone || '',
         company: form.company.trim() || form.email.split('@')[0]
       };
       setLeads([newLead, ...leads]);
@@ -409,6 +423,8 @@ export function SalesTeamView() {
       firstName: '',
       lastName: '',
       designation: '',
+      mobilePhone: '',
+      corporatePhone: '',
       contactNo: '',
       email: '',
       company: '',
@@ -473,35 +489,47 @@ export function SalesTeamView() {
           excludeKeySubstrings: ['email', 'mail', 'company', 'brand', 'file', 'sheet'],
           validator: isValidText
         });
-        const contactNo = extractField(row, [
-          'contact no',
-          'contact number',
-          'contactno',
-          'contact#',
-          'corporate phone',
-          'corporate phone number',
-          'corporate phone no',
-          'corp phone',
+        const mobilePhone = extractField(row, [
           'mobile phone',
           'mobile no',
           'mobileno',
           'mobile number',
           'mobile',
+          'cell phone',
+          'cell',
+          'personal phone',
+          'direct phone',
+          'contact no',
+          'contact number',
+          'contactno',
+          'contact#',
           'phone number',
           'phone no',
           'phoneno',
           'phone',
-          'cell phone',
-          'cell',
-          'work direct phone',
-          'work phone',
-          'company phone',
-          'direct phone',
           'telephone'
         ], {
-          excludeKeySubstrings: ['email', 'mail', 'id', 'name', 'person', 'title', 'company', 'brand', 'source', 'stage', 'status', 'url', 'web', 'link'],
+          excludeKeySubstrings: ['corporate', 'corp', 'company', 'office', 'work', 'email', 'mail', 'id', 'name', 'person', 'title', 'brand', 'source', 'stage', 'status', 'url', 'web', 'link'],
           validator: isValidContactNo
         });
+        const corporatePhone = extractField(row, [
+          'corporate phone',
+          'corporate phone number',
+          'corporate phone no',
+          'corp phone',
+          'company phone',
+          'office phone',
+          'work phone',
+          'work direct phone',
+          'business phone',
+          'landline'
+        ], {
+          excludeKeySubstrings: ['mobile', 'cell', 'personal', 'email', 'mail', 'id', 'name', 'person', 'title', 'brand', 'source', 'stage', 'status', 'url', 'web', 'link'],
+          validator: isValidContactNo
+        });
+        const validMobile = isValidContactNo(mobilePhone) ? mobilePhone : '';
+        const validCorporate = isValidContactNo(corporatePhone) ? corporatePhone : '';
+        const contactNo = validMobile || validCorporate || '';
         const cleanEmail = extractEmailFromRow(row);
         const company = extractField(row, ['company', 'company name', 'client', 'account', 'organization'], {
           excludeKeySubstrings: ['email', 'mail', 'user', 'owner', 'contact', 'person', 'phone'],
@@ -514,7 +542,9 @@ export function SalesTeamView() {
           firstName: isValidName(firstName) ? firstName : '',
           lastName: isValidName(lastName) ? lastName : '',
           designation: isValidText(designation) ? designation : '',
-          contactNo: isValidContactNo(contactNo) ? contactNo : '',
+          mobilePhone: validMobile,
+          corporatePhone: validCorporate,
+          contactNo,
           email: cleanEmail,
           company: isValidText(company) ? company : '',
           brand: extractField(row, ['brand', 'brand name']) || 'Tecnoprism',
@@ -562,19 +592,24 @@ export function SalesTeamView() {
 
       for (const row of pendingImportLeads) {
         const cleanEmail = row.email.trim().toLowerCase();
-        const normPhone = (row.contactNo || '').replace(/\D/g, '');
-        const normPhone10 = normPhone.length >= 10 ? normPhone.slice(-10) : '';
+        const rowPhones = [row.mobilePhone, row.corporatePhone, row.contactNo]
+          .map(v => String(v || '').replace(/\D/g, ''))
+          .filter(d => d.length >= 10)
+          .map(d => d.slice(-10));
 
-        if (seenEmails.has(cleanEmail) || (normPhone10 && seenPhones.has(normPhone10))) {
+        if (seenEmails.has(cleanEmail) || rowPhones.some(ph => seenPhones.has(ph))) {
           skippedCount++;
           continue;
         }
 
         const existing = leads.find(l => {
           if (l.email && l.email.trim().toLowerCase() === cleanEmail) return true;
-          if (normPhone10 && l.contactNo) {
-            const lDigits = String(l.contactNo).replace(/\D/g, '');
-            if (lDigits.length >= 10 && lDigits.slice(-10) === normPhone10) return true;
+          if (rowPhones.length > 0) {
+            const leadPhones = [l.mobilePhone, l.corporatePhone, l.contactNo]
+              .map(v => String(v || '').replace(/\D/g, ''))
+              .filter(d => d.length >= 10)
+              .map(d => d.slice(-10));
+            if (rowPhones.some(ph => leadPhones.includes(ph))) return true;
           }
           return false;
         });
@@ -585,7 +620,7 @@ export function SalesTeamView() {
         }
 
         seenEmails.add(cleanEmail);
-        if (normPhone10) seenPhones.add(normPhone10);
+        rowPhones.forEach(ph => seenPhones.add(ph));
 
         const finalSource = importSource === 'custom'
           ? (importCustomSource.trim() || row.leadSource)
@@ -639,7 +674,8 @@ export function SalesTeamView() {
       "First Name",
       "Last Name",
       "Designation",
-      "Contact No",
+      "Mobile Phone",
+      "Corporate Phone",
       "Email",
       "Company",
       "Brand",
@@ -657,7 +693,8 @@ export function SalesTeamView() {
       `"${(l.firstName || '').replace(/"/g, '""')}"`,
       `"${(l.lastName || '').replace(/"/g, '""')}"`,
       `"${(l.designation || '').replace(/"/g, '""')}"`,
-      `"${(l.contactNo || '').replace(/"/g, '""')}"`,
+      `"${(l.mobilePhone || '').replace(/"/g, '""')}"`,
+      `"${(l.corporatePhone || '').replace(/"/g, '""')}"`,
       `"${l.email || ''}"`,
       `"${(l.company || '').replace(/"/g, '""')}"`,
       `"${l.brand || ''}"`,
@@ -751,6 +788,8 @@ export function SalesTeamView() {
         (l.firstName && l.firstName.toLowerCase().includes(q)) ||
         (l.lastName && l.lastName.toLowerCase().includes(q)) ||
         (l.designation && l.designation.toLowerCase().includes(q)) ||
+        (l.mobilePhone && l.mobilePhone.toLowerCase().includes(q)) ||
+        (l.corporatePhone && l.corporatePhone.toLowerCase().includes(q)) ||
         (l.contactNo && l.contactNo.toLowerCase().includes(q)) ||
         (l.email && l.email.toLowerCase().includes(q)) ||
         (l.company && l.company.toLowerCase().includes(q)) ||
@@ -1185,7 +1224,8 @@ export function SalesTeamView() {
                   <th className="py-3 px-4">FIRST NAME</th>
                   <th className="py-3 px-4">LAST NAME</th>
                   <th className="py-3 px-4">DESIGNATION</th>
-                  <th className="py-3 px-4">CONTACT NO</th>
+                  <th className="py-3 px-4">MOBILE PHONE</th>
+                  <th className="py-3 px-4">CORPORATE PHONE</th>
                   <th className="py-3 px-4">EMAIL</th>
                   <th className="py-3 px-4">COMPANY</th>
                   <th className="py-3 px-4">BRAND</th>
@@ -1274,27 +1314,55 @@ export function SalesTeamView() {
                       />
                     </td>
 
-                    {/* CONTACT NO */}
+                    {/* MOBILE PHONE */}
                     <td className="py-3.5 px-4 font-mono text-[11px] text-slate-700">
                       <div className="flex items-center gap-1">
                         <input
                           type="text"
-                          value={l.contactNo || ''}
+                          value={l.mobilePhone || ''}
                           onChange={(e) => {
                             const val = e.target.value;
-                            setLeads(prev => prev.map(item => item.id === l.id ? { ...item, contactNo: val } : item));
+                            setLeads(prev => prev.map(item => item.id === l.id ? { ...item, mobilePhone: val } : item));
                           }}
                           onBlur={(e) => {
-                            handleUpdateField(l.id, { contactNo: e.target.value });
+                            handleUpdateField(l.id, { mobilePhone: e.target.value });
                           }}
                           className="w-28 bg-transparent hover:bg-slate-100/60 focus:bg-white px-1.5 py-0.5 rounded border border-transparent focus:border-slate-300 font-mono text-[11px] text-slate-700 focus:outline-none transition-all placeholder:text-slate-400"
-                          placeholder="Contact no"
+                          placeholder="Mobile phone"
                         />
-                        {l.contactNo && (
+                        {l.mobilePhone && (
                           <a
-                            href={`tel:${l.contactNo.replace(/\s+/g, '')}`}
+                            href={`tel:${l.mobilePhone.replace(/\s+/g, '')}`}
                             className="text-slate-400 hover:text-emerald-600 p-0.5 text-xs"
-                            title="Call"
+                            title="Call Mobile"
+                          >
+                            📞
+                          </a>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* CORPORATE PHONE */}
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-slate-700">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="text"
+                          value={l.corporatePhone || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setLeads(prev => prev.map(item => item.id === l.id ? { ...item, corporatePhone: val } : item));
+                          }}
+                          onBlur={(e) => {
+                            handleUpdateField(l.id, { corporatePhone: e.target.value });
+                          }}
+                          className="w-28 bg-transparent hover:bg-slate-100/60 focus:bg-white px-1.5 py-0.5 rounded border border-transparent focus:border-slate-300 font-mono text-[11px] text-slate-700 focus:outline-none transition-all placeholder:text-slate-400"
+                          placeholder="Corporate phone"
+                        />
+                        {l.corporatePhone && (
+                          <a
+                            href={`tel:${l.corporatePhone.replace(/\s+/g, '')}`}
+                            className="text-slate-400 hover:text-teal-600 p-0.5 text-xs"
+                            title="Call Corporate"
                           >
                             📞
                           </a>
@@ -1575,24 +1643,35 @@ export function SalesTeamView() {
                     </div>
                   </div>
 
+                  <div>
+                    <label className="block font-medium mb-1.5 text-slate-600">Designation / Role</label>
+                    <input
+                      type="text"
+                      value={form.designation}
+                      onChange={e => setForm({ ...form, designation: e.target.value })}
+                      placeholder="e.g. VP of Technology"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 text-xs"
+                    />
+                  </div>
+
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-medium mb-1.5 text-slate-600">Designation / Role</label>
+                      <label className="block font-medium mb-1.5 text-slate-600">Mobile Phone</label>
                       <input
-                        type="text"
-                        value={form.designation}
-                        onChange={e => setForm({ ...form, designation: e.target.value })}
-                        placeholder="e.g. VP of Technology"
+                        type="tel"
+                        value={form.mobilePhone}
+                        onChange={e => setForm({ ...form, mobilePhone: e.target.value })}
+                        placeholder="e.g. +91 98765 43210"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block font-medium mb-1.5 text-slate-600">Contact No</label>
+                      <label className="block font-medium mb-1.5 text-slate-600">Corporate Phone</label>
                       <input
                         type="tel"
-                        value={form.contactNo}
-                        onChange={e => setForm({ ...form, contactNo: e.target.value })}
-                        placeholder="e.g. +91 98765 43210"
+                        value={form.corporatePhone}
+                        onChange={e => setForm({ ...form, corporatePhone: e.target.value })}
+                        placeholder="e.g. +1 555-019-2834"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 text-xs"
                       />
                     </div>
@@ -1782,14 +1861,19 @@ export function SalesTeamView() {
 
         pendingImportLeads.forEach(row => {
           const em = row.email.trim().toLowerCase();
-          const phDigits = (row.contactNo || '').replace(/\D/g, '');
-          const ph10 = phDigits.length >= 10 ? phDigits.slice(-10) : '';
-          const dupInSheet = seenEmails.has(em) || (ph10 && seenPhones.has(ph10));
+          const rowPhones = [row.mobilePhone, row.corporatePhone, row.contactNo]
+            .map(v => String(v || '').replace(/\D/g, ''))
+            .filter(d => d.length >= 10)
+            .map(d => d.slice(-10));
+          const dupInSheet = seenEmails.has(em) || rowPhones.some(ph => seenPhones.has(ph));
           const dupInCrm = leads.some(l => {
             if (l.email && l.email.trim().toLowerCase() === em) return true;
-            if (ph10 && l.contactNo) {
-              const lDigits = String(l.contactNo).replace(/\D/g, '');
-              if (lDigits.length >= 10 && lDigits.slice(-10) === ph10) return true;
+            if (rowPhones.length > 0) {
+              const leadPhones = [l.mobilePhone, l.corporatePhone, l.contactNo]
+                .map(v => String(v || '').replace(/\D/g, ''))
+                .filter(d => d.length >= 10)
+                .map(d => d.slice(-10));
+              if (rowPhones.some(ph => leadPhones.includes(ph))) return true;
             }
             return false;
           });
@@ -1797,7 +1881,7 @@ export function SalesTeamView() {
             dupImportCount++;
           } else {
             seenEmails.add(em);
-            if (ph10) seenPhones.add(ph10);
+            rowPhones.forEach(ph => seenPhones.add(ph));
             newImportCount++;
           }
         });
