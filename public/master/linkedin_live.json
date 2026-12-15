@@ -1,11 +1,11 @@
 {
   "profileUrl": "https://www.linkedin.com/company/tecnoprism/",
   "companyName": "Tecnoprism Pvt Ltd",
-  "followers": 25499,
+  "followers": 25534,
   "previousExportFollowers": 19814,
-  "growthSinceExport": 5685,
-  "lastSynced": "2026-12-07T22:33:06.222Z",
-  "employees": 236,
+  "growthSinceExport": 5720,
+  "lastSynced": "2026-12-15T06:12:53.019Z",
+  "employees": 241,
   "hq": "Tomball, Texas, US",
   "slogan": "Tecnoprism empowers enterprises to operate autonomously by transforming manual processes into intelligent automation.",
   "recentPosts": [
@@ -14,8 +14,8 @@
       "text": "For a day, no project deadlines.\nNo status updates.\nNo client calls.\nNo workflows, and \nNo delivery reviews.\nJust conversations, laughters, celebrations, games, runway and the people who make Tecnoprism what it is every day.\nThis video isn't about Diwali.\nIt's about the team behind every milestone we've achieved this year.\nIf you spot yourself in the video, drop a comment below. And if you spot a teammate, tag them.\nHappy Diwali from everyone at Tecnoprism.\n#LifeAtTecnoprism #HappyDiwali #Tecnoprism #Celebrations Tecnoprism Talent",
       "date": "2026-11-08T02:39:41.843Z",
       "url": "https://www.linkedin.com/posts/tecnoprism_meet-the-team-behind-every-milestone-weve-activity-7525024218351214594-_BnX",
-      "reactions": 110,
-      "likes": 110,
+      "reactions": 112,
+      "likes": 112,
       "author": "Tecnoprism"
     },
     {
@@ -23,8 +23,8 @@
       "text": "The lending industry has spent decades optimizing risk.\nBut not enough time questioning delay.\nEvery additional review.\nEvery manual verification.\nEvery handoff.\nIs treated as responsible lending.\n\nBut at what point, does caution become friction?\nAnd at what point, does friction become a business risk?\nWhat's the bigger threat today - Bad approvals OR losing good customers before a decision is made?\n\n#LoanAutomation #DigitalLending #LoanProcessing #CreditRisk #LendingIndustry #ManualReview #FraudDetection #Fintech #Tecnoprism",
       "date": "2026-10-28T07:58:21.754Z",
       "url": "https://www.linkedin.com/posts/tecnoprism_loanautomation-digitallending-loanprocessing-activity-7521118146552815616-MTQ7",
-      "reactions": 24,
-      "likes": 24,
+      "reactions": 25,
+      "likes": 25,
       "author": "Tecnoprism"
     },
     {
@@ -32,8 +32,8 @@
       "text": "Most manufacturers don't have a quality problem.\nThey have a detection problem.\nBy the time a defect is identified, material has already been consumed, production has already moved forward, and the cost has already been incurred.\n\nThat's why improving quality isn't always about adding more inspections.\nIt's about identifying deviations before they become scrap.\n\nThe question is:\nWhat's hurting manufacturing performance more today?\nPoor quality?\nOr discovering quality issues too late?\n\n#Manufacturing #QualityControl #SmartManufacturing #IndustrialAI #Tecnoprism #Technology #Industry40 #SmartFactory",
       "date": "2026-10-26T07:37:19.802Z",
       "url": "https://www.linkedin.com/posts/tecnoprism_manufacturing-qualitycontrol-smartmanufacturing-activity-7520388077807149056-d3z8",
-      "reactions": 16,
-      "likes": 16,
+      "reactions": 17,
+      "likes": 17,
       "author": "Tecnoprism"
     },
     {
@@ -104,31 +104,31 @@
     "seniority": [
       {
         "label": "Senior",
-        "count": 12430,
+        "count": 12447,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "Entry",
-        "count": 7696,
+        "count": 7706,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "Director",
-        "count": 2703,
+        "count": 2706,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "VP",
-        "count": 1094,
+        "count": 1095,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "CXO",
-        "count": 669,
+        "count": 670,
         "category": "seniority",
         "isLive": true
       },
@@ -148,43 +148,43 @@
     "jobFunction": [
       {
         "label": "Engineering",
-        "count": 9544,
+        "count": 9557,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Information Technology",
-        "count": 6679,
+        "count": 6688,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Operations",
-        "count": 3089,
+        "count": 3093,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Program & Project Management",
-        "count": 2162,
+        "count": 2165,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Business Development",
-        "count": 1737,
+        "count": 1740,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Consulting",
-        "count": 1377,
+        "count": 1379,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Sales",
-        "count": 911,
+        "count": 912,
         "category": "function",
         "isLive": true
       }
@@ -192,43 +192,43 @@
     "function": [
       {
         "label": "Engineering",
-        "count": 9544,
+        "count": 9557,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Information Technology",
-        "count": 6679,
+        "count": 6688,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Operations",
-        "count": 3089,
+        "count": 3093,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Program & Project Management",
-        "count": 2162,
+        "count": 2165,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Business Development",
-        "count": 1737,
+        "count": 1740,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Consulting",
-        "count": 1377,
+        "count": 1379,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Sales",
-        "count": 911,
+        "count": 912,
         "category": "function",
         "isLive": true
       }
@@ -236,31 +236,31 @@
     "location": [
       {
         "label": "United States",
-        "count": 10836,
+        "count": 10851,
         "category": "location",
         "isLive": true
       },
       {
         "label": "India",
-        "count": 9742,
+        "count": 9755,
         "category": "location",
         "isLive": true
       },
       {
         "label": "United Kingdom",
-        "count": 2136,
+        "count": 2139,
         "category": "location",
         "isLive": true
       },
       {
         "label": "Canada",
-        "count": 1557,
+        "count": 1559,
         "category": "location",
         "isLive": true
       },
       {
         "label": "United Arab Emirates",
-        "count": 1228,
+        "count": 1229,
         "category": "location",
         "isLive": true
       }
@@ -268,31 +268,31 @@
     "industry": [
       {
         "label": "IT Services and IT Consulting",
-        "count": 13822,
+        "count": 13840,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Software Development",
-        "count": 5817,
+        "count": 5825,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Financial Services",
-        "count": 2445,
+        "count": 2449,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Hospitals and Health Care",
-        "count": 1815,
+        "count": 1817,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Banking",
-        "count": 1601,
+        "count": 1603,
         "category": "industry",
         "isLive": true
       }
@@ -300,36 +300,36 @@
     "companySize": [
       {
         "label": "10,001+ employees",
-        "count": 9819,
+        "count": 9833,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "1,001-5,000 employees",
-        "count": 6653,
+        "count": 6663,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "501-1,000 employees",
-        "count": 3899,
+        "count": 3905,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "51-200 employees",
-        "count": 3166,
+        "count": 3170,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "2-10 employees",
-        "count": 1961,
+        "count": 1964,
         "category": "companySize",
         "isLive": true
       }
     ],
     "isLive": true,
-    "liveFollowers": 25499
+    "liveFollowers": 25534
   }
 }
