@@ -1,11 +1,11 @@
 {
   "profileUrl": "https://www.linkedin.com/company/tecnoprism/",
   "companyName": "Tecnoprism Pvt Ltd",
-  "followers": 25534,
+  "followers": 25583,
   "previousExportFollowers": 19814,
-  "growthSinceExport": 5720,
-  "lastSynced": "2026-12-15T06:12:53.019Z",
-  "employees": 241,
+  "growthSinceExport": 5769,
+  "lastSynced": "2026-12-21T18:40:25.814Z",
+  "employees": 238,
   "hq": "Tomball, Texas, US",
   "slogan": "Tecnoprism empowers enterprises to operate autonomously by transforming manual processes into intelligent automation.",
   "recentPosts": [
@@ -104,43 +104,43 @@
     "seniority": [
       {
         "label": "Senior",
-        "count": 12447,
+        "count": 12471,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "Entry",
-        "count": 7706,
+        "count": 7721,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "Director",
-        "count": 2706,
+        "count": 2711,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "VP",
-        "count": 1095,
+        "count": 1097,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "CXO",
-        "count": 670,
+        "count": 671,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "Manager",
-        "count": 541,
+        "count": 542,
         "category": "seniority",
         "isLive": true
       },
       {
         "label": "Owner",
-        "count": 367,
+        "count": 368,
         "category": "seniority",
         "isLive": true
       }
@@ -148,43 +148,43 @@
     "jobFunction": [
       {
         "label": "Engineering",
-        "count": 9557,
+        "count": 9575,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Information Technology",
-        "count": 6688,
+        "count": 6701,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Operations",
-        "count": 3093,
+        "count": 3099,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Program & Project Management",
-        "count": 2165,
+        "count": 2169,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Business Development",
-        "count": 1740,
+        "count": 1743,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Consulting",
-        "count": 1379,
+        "count": 1382,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Sales",
-        "count": 912,
+        "count": 914,
         "category": "function",
         "isLive": true
       }
@@ -192,43 +192,43 @@
     "function": [
       {
         "label": "Engineering",
-        "count": 9557,
+        "count": 9575,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Information Technology",
-        "count": 6688,
+        "count": 6701,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Operations",
-        "count": 3093,
+        "count": 3099,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Program & Project Management",
-        "count": 2165,
+        "count": 2169,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Business Development",
-        "count": 1740,
+        "count": 1743,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Consulting",
-        "count": 1379,
+        "count": 1382,
         "category": "function",
         "isLive": true
       },
       {
         "label": "Sales",
-        "count": 912,
+        "count": 914,
         "category": "function",
         "isLive": true
       }
@@ -236,31 +236,31 @@
     "location": [
       {
         "label": "United States",
-        "count": 10851,
+        "count": 10872,
         "category": "location",
         "isLive": true
       },
       {
         "label": "India",
-        "count": 9755,
+        "count": 9774,
         "category": "location",
         "isLive": true
       },
       {
         "label": "United Kingdom",
-        "count": 2139,
+        "count": 2143,
         "category": "location",
         "isLive": true
       },
       {
         "label": "Canada",
-        "count": 1559,
+        "count": 1562,
         "category": "location",
         "isLive": true
       },
       {
         "label": "United Arab Emirates",
-        "count": 1229,
+        "count": 1232,
         "category": "location",
         "isLive": true
       }
@@ -268,31 +268,31 @@
     "industry": [
       {
         "label": "IT Services and IT Consulting",
-        "count": 13840,
+        "count": 13867,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Software Development",
-        "count": 5825,
+        "count": 5836,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Financial Services",
-        "count": 2449,
+        "count": 2453,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Hospitals and Health Care",
-        "count": 1817,
+        "count": 1821,
         "category": "industry",
         "isLive": true
       },
       {
         "label": "Banking",
-        "count": 1603,
+        "count": 1606,
         "category": "industry",
         "isLive": true
       }
@@ -300,36 +300,36 @@
     "companySize": [
       {
         "label": "10,001+ employees",
-        "count": 9833,
+        "count": 9852,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "1,001-5,000 employees",
-        "count": 6663,
+        "count": 6675,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "501-1,000 employees",
-        "count": 3905,
+        "count": 3912,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "51-200 employees",
-        "count": 3170,
+        "count": 3176,
         "category": "companySize",
         "isLive": true
       },
       {
         "label": "2-10 employees",
-        "count": 1964,
+        "count": 1968,
         "category": "companySize",
         "isLive": true
       }
     ],
     "isLive": true,
-    "liveFollowers": 25534
+    "liveFollowers": 25583
   }
 }
